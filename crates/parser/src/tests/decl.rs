@@ -52,7 +52,7 @@ fn test_parse_string_decl() {
             name: Atom::from("y"),
             typ: Type::String(StringEnum::LiteralString),
             is_mutable: true,
-            value: Rc::new(Box::new(Expr::String(Atom::from("Salam"))))
+            value: Box::new(Expr::String(Atom::from("Salam")))
         }
     );
 
@@ -62,7 +62,7 @@ fn test_parse_string_decl() {
             name: Atom::from("y"),
             typ: Type::String(StringEnum::LiteralString),
             is_mutable: false,
-            value: Rc::new(Box::new(Expr::String(Atom::from("Salam"))))
+            value: Box::new(Expr::String(Atom::from("Salam")))
         }
     )
 }

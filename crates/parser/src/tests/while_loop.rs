@@ -55,8 +55,7 @@ mod tests {
                 Expr::BinaryOp {
                     left: Box::new(Expr::VariableRef {
                         name: "x".into(),
-                        symbol: None,
-                    }),
+                        }),
                     right: Box::new(Expr::Number(10)),
                     op: crate::ast::Operation::Less,
                 }

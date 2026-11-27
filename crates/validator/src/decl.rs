@@ -7,8 +7,7 @@ use parser::{
 
 use crate::{
     Symbol, Validator,
-    ast::Ast,
-    errors::ValidatorError,
+   errors::ValidatorError,
     expr::validate_expr,
     helper::{get_type, reconcile_type},
 };

@@ -9,7 +9,7 @@ mod tests;
 use crate::{
     ast::{Expr, Program},
     decl::{validate_assignment, validate_decl},
-    errors::ValidatorError,
+    errors::ValidatorError, expr::validate_expr,
     // validate::ValidatorExpr,
 };
 use parser::{
@@ -41,11 +41,11 @@ pub struct MethodInfo {
 
 #[derive(Debug, Default, PartialEq)]
 pub struct Validator {
-    pub functions: HashMap<String, FunctionInfo>,
+    pub functions: HashMap<Atom, FunctionInfo>,
     pub variables: Vec<HashMap<Atom, Symbol>>,
     pub link_files: Vec<String>,
     pub enums: HashMap<String, Vec<String>>,
-    // pub constvars: HashMap<String, ValidatorExpr>,
+
 }
 pub type ValidatedProgram<'a> = (&'a mut Validator, Program);
 impl Validator {
@@ -76,7 +76,7 @@ impl Validator {
     }
 
     pub fn validate(&mut self, ast: Vec<Statement>) -> Result<Program, ValidatorError> {
-        let mut program = Program {
+        let  program = Program {
             functions: vec![],
             expressions: vec![],
             variables: HashMap::new(), //Double Byte
@@ -96,9 +96,15 @@ impl Validator {
                     return_typ,
                     params,
                     body,
-                } => {}
+                } => {
+                    self.functions.insert(name, FunctionInfo { return_type: return_typ, parameters: params });
+                }
+                
                 Statement::Assignment { name, value } => {
                     validate_assignment(self, name, value)?;
+                }
+                Statement::Expr(expr) => {
+                    validate_expr(expr, self)?;
                 }
                 other => {
                     todo!("{other:?} isn't implemented yet")
@@ -121,4 +127,5 @@ impl Validator {
 
         Ok(program)
     }
+    
 }

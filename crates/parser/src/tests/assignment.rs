@@ -6,7 +6,6 @@ mod tests {
     use crate::decl::parse_decl;
     use crate::shared_ast::{StringEnum, Type};
     use crate::tests::{TestResult, create_tokens};
-    use std::rc::Rc;
     use tokenizer::tokens::Token;
 
     #[test]
@@ -45,7 +44,7 @@ mod tests {
                 name: Atom::from("a"),
                 typ: Type::String(StringEnum::DynamicString),
                 is_mutable: false,
-                value: Rc::new(Box::new(Expr::Float(2.1))),
+                value: Box::new(Expr::Float(2.1)),
             }
         );
         Ok(())

@@ -51,12 +51,9 @@ pub fn compile(path: &str, is_start: bool, file_name: &str) -> Result<Validator,
 
         validator.functions.extend(compiled_context.functions);
         validator.variables.extend(compiled_context.variables);
-        validator.constvars.extend(compiled_context.constvars);
-        validator.link_files.extend(compiled_context.link_files);
     }
-    let mut validated_program = validator.validate(parsed.ast)?;
+    let validated_program = validator.validate(parsed.ast)?;
     let mut transpiler = Transpiler::default();
-    validated_program.variables = validator.constvars.clone();
     let transpiled_code;
     if is_start {
         transpiled_code = transpiler.transpile_start(validated_program);

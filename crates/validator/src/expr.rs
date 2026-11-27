@@ -4,10 +4,7 @@ use parser::{
 };
 
 use crate::{
-    Validator,
-    ast::{self, Ast},
-    errors::ValidatorError,
-    helper::get_type,
+    ValidatedProgram, Validator, ast::{self, Ast}, errors::ValidatorError, helper::{get_type, type_checking}
 };
 type ParserExpr = parser::ast::Expr;
 type ValidatorExpr = ast::Expr;
@@ -42,10 +39,31 @@ pub fn validate_expr(
             let s = ctx.lookup_variable_mut_with_err(&name)?;
             s.is_used = true;
             Ok(ValidatorExpr::VariableRef {
-                name: name.to_string(),
-                symbol: s.clone(),
-            })
+                name: name,
+           })
         }
+        ParserExpr::Call { name, args }=> {
+    let validated_args = args
+    .into_iter()
+    .map(|arg| validate_expr(arg, ctx))
+    .collect::<Result<Vec<ValidatorExpr>, _>>()?;
+            match *name {
+                ParserExpr::VariableRef { name } => {
+                  if let Some(_) = ctx.functions.get(&name){
+                      Ok(ValidatorExpr::Call { name: Box::new(ValidatorExpr::VariableRef{
+                          name: name
+                      }), args: validated_args })
+                  }
+                  else {
+                      Err(ValidatorError::LoopIterableTypeNotFound)
+                  }
+                }
+                ParserExpr::Call { .. }  => {
+                    Ok(ValidatorExpr::Call { name: Box::new(validate_expr(*name, ctx)?), args: validated_args })                     
+                }
+                _ => Err(ValidatorError::LoopIterableTypeNotFound)
+            }
+       }
         // ParserExpr::BinaryOp { left, right, op } => {
         //     let left = validate_expr(*left, ctx)?;
         //     let right = validate_expr(*right, ctx)?;

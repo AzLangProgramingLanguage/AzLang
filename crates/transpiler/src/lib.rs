@@ -68,14 +68,14 @@ impl Transpiler {
         match expr {
             Expr::String(s) => s.replace("\\n", "\n"), //TODO: You don't Need this
             Expr::Number(num) => num.to_string(),
-            Expr::VariableRef { name, symbol } => {
-                self.transpile_expr(self.find_variable(&name).clone())
+            Expr::VariableRef { name } => {
+                // self.transpile_expr(name)
+                todo!()
             }
             Expr::Call {
                 name,
                 args,
-                returned_type,
-            } => {
+                          } => {
                 format!("call {}\n", *name)
             }
             other => {

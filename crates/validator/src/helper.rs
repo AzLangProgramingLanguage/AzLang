@@ -1,5 +1,3 @@
-use std::rc::Rc;
-
 use parser::{
     ast::{
         Expr::{self, VariableRef},
@@ -49,7 +47,7 @@ pub fn get_type(value: &Expr, ctx: &Validator) -> Result<Type, ValidatorError> {
             if let Some(s) = ctx.lookup_variable(name) {
                 return Ok(s.typ.clone()); //Type Clone 1
             }
-            if ctx.functions.contains_key(name.as_ref()) {
+            if ctx.functions.contains_key(name) {
                 return Ok(Type::Function);
             }
             Err(ValidatorError::UndefinedVariable(name.to_string()))
@@ -57,7 +55,7 @@ pub fn get_type(value: &Expr, ctx: &Validator) -> Result<Type, ValidatorError> {
         Expr::StructInit { name, .. } => Err(ValidatorError::UnknownStruct(name.to_string())),
         Expr::Call { name, .. } => match &**name {
             VariableRef { name } => {
-                if let Some(func) = ctx.functions.get(name.as_ref()) {
+                if let Some(func) = ctx.functions.get(name) {
                     Ok(func.return_type.clone())
                 } else {
                     Err(ValidatorError::FunctionNotFound(name.to_string()))

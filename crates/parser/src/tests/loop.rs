@@ -27,8 +27,7 @@ fn parse_loop_test() -> Result<(), ParserError> {
             body: vec![Expr::Call {
                 name: Box::new(Expr::VariableRef {
                     name: Atom::from("Hello"),
-                    symbol: None
-                }),
+                 }),
                 args: vec![]
             }]
         },

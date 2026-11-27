@@ -71,7 +71,7 @@ fn test_parse_function_def() {
             name: Atom::from("x"),
             typ: Type::Integer,
             is_mutable: false,
-            value: Rc::new(Box::new(Expr::Number(42))),
+            value: Box::new(Expr::Number(42)),
         }]
     );
 }

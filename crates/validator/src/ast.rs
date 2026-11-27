@@ -59,9 +59,8 @@ pub enum Expr {
     Break,
     Continue,
     VariableRef {
-        name: String,
-        symbol: Symbol,
-    },
+        name: Atom,
+       },
     BinaryOp {
         left: Box<Expr>,
         right: Box<Expr>,
@@ -71,8 +70,7 @@ pub enum Expr {
     Call {
         name: Box<Expr>,
         args: Vec<Expr>,
-        returned_type: Type,
-    },
+     },
 }
 impl Display for Expr {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
