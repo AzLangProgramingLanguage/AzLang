@@ -87,6 +87,4 @@ cargo build --release
 
 ## Dependencies
 
-- [QBE](https://c9x.me/compile/) — afterburner backend / intermediate representation compiler
-- **Linux** — `binutils` (assembler) and `ld.lld` (linker)
-- **Windows** — an assembler (e.g. MASM or NASM) and `lld.link` (linker)
+- [fasm](https://flatassembler.net/) (Flat Assembler)
