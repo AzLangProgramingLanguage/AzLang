@@ -6,10 +6,7 @@ use parser::{
 };
 
 use crate::{
-    Symbol, Validator,
-   errors::ValidatorError,
-    expr::validate_expr,
-    helper::{get_type, reconcile_type},
+    Symbol, Validator, ast::Ast, errors::ValidatorError, expr::validate_expr, helper::get_type,
 };
 
 pub fn validate_decl(
@@ -18,27 +15,24 @@ pub fn validate_decl(
     is_mutable: bool,
     value: Box<Expr>,
     ctx: &mut Validator,
-) -> Result<(), ValidatorError> {
+) -> Result<Ast, ValidatorError> {
     if ctx.lookup_variable(&name).is_some() {
         return Err(ValidatorError::AlreadyDecl(name.to_string()));
     }
 
-    let mut inferred = get_type(&value, ctx)?;
-    reconcile_type(typ, &mut inferred)?;
-
-    let val = validate_expr(*value, ctx)?;
-
+    let inferred = get_type(&value, ctx)?;
+    //BUG: No TypeChecking
     ctx.declare_variable(
         name.clone(),
         Symbol {
             typ: inferred.clone(),
             is_used: false,
             is_mutable,
-            val: Rc::new(Box::new(val)),
             is_changed: false,
         },
     );
-    Ok(())
+    let value = validate_expr(*value, ctx)?;
+    Ok(Ast::Decl { name, typ, value })
 }
 
 pub fn validate_assignment(

@@ -9,7 +9,8 @@ mod tests;
 use crate::{
     ast::{Expr, Program},
     decl::{validate_assignment, validate_decl},
-    errors::ValidatorError, expr::validate_expr,
+    errors::ValidatorError,
+    expr::validate_expr,
     // validate::ValidatorExpr,
 };
 use parser::{
@@ -29,7 +30,6 @@ pub struct Symbol {
     pub is_mutable: bool,
     pub is_used: bool,
     pub is_changed: bool,
-    pub val: Rc<Box<Expr>>,
 }
 
 #[derive(Debug)]
@@ -45,7 +45,6 @@ pub struct Validator {
     pub variables: Vec<HashMap<Atom, Symbol>>,
     pub link_files: Vec<String>,
     pub enums: HashMap<String, Vec<String>>,
-
 }
 pub type ValidatedProgram<'a> = (&'a mut Validator, Program);
 impl Validator {
@@ -76,7 +75,7 @@ impl Validator {
     }
 
     pub fn validate(&mut self, ast: Vec<Statement>) -> Result<Program, ValidatorError> {
-        let  program = Program {
+        let mut program = Program {
             functions: vec![],
             expressions: vec![],
             variables: HashMap::new(), //Double Byte
@@ -89,7 +88,9 @@ impl Validator {
                     is_mutable,
                     value,
                 } => {
-                    validate_decl(name, typ, is_mutable, value, self)?;
+                    program
+                        .expressions
+                        .push(validate_decl(name, typ, is_mutable, value, self)?);
                 }
                 Statement::FunctionDef {
                     name,
@@ -97,15 +98,24 @@ impl Validator {
                     params,
                     body,
                 } => {
-                    self.functions.insert(name, FunctionInfo { return_type: return_typ, parameters: params });
+                    self.functions.insert(
+                        name,
+                        FunctionInfo {
+                            return_type: return_typ,
+                            parameters: params,
+                        },
+                    );
                 }
-                
+
                 Statement::Assignment { name, value } => {
                     validate_assignment(self, name, value)?;
                 }
                 Statement::Expr(expr) => {
                     validate_expr(expr, self)?;
                 }
+                Statement::Asm(expr) => program
+                    .expressions
+                    .push(ast::Ast::Asm(validate_expr(expr, self)?)),
                 other => {
                     todo!("{other:?} isn't implemented yet")
                 }
@@ -127,5 +137,4 @@ impl Validator {
 
         Ok(program)
     }
-    
 }

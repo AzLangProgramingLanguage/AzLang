@@ -4,9 +4,9 @@ use validator::ast::{
     Ast::{self},
     Expr, Function, Program,
 };
-#[derive(Default)]
+#[derive(Default, Debug)]
 pub struct Transpiler {
-    variables: Vec<HashMap<String, Expr>>,
+    pub variables: Vec<HashMap<String, Expr>>,
     data: Vec<String>,
     stack: Vec<String>,
     labels: String,
@@ -23,12 +23,9 @@ impl Transpiler {
     }
 
     fn decl(&mut self, name: String, value: Expr) {
-        if let Some(stack) = self.variables.last_mut() {
-            stack.insert(name, value);
-        } else {
-            let mut hashmap: HashMap<String, Expr> = HashMap::new();
-            hashmap.insert(name, value);
-            self.variables.push(hashmap);
+        match value {
+            Expr::String(s) => self.string(Some(name), s),
+            _ => todo!(),
         }
     }
     fn find_variable(&self, name: &String) -> &Expr {
@@ -56,7 +53,7 @@ impl Transpiler {
                 output.push_str(&asm);
             }
             Ast::Decl { name, typ, value } => {
-                self.decl(name, *value);
+                self.decl(name.to_string(), value);
             }
             Ast::Expr(expr) => {
                 output.push_str(&self.transpile_expr(expr));
@@ -72,10 +69,7 @@ impl Transpiler {
                 // self.transpile_expr(name)
                 todo!()
             }
-            Expr::Call {
-                name,
-                args,
-                          } => {
+            Expr::Call { name, args } => {
                 format!("call {}\n", *name)
             }
             other => {

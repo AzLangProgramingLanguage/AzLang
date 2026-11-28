@@ -130,29 +130,7 @@ pub fn type_checking(left: Type, right: Type) -> Result<(), ValidatorError> {
         _ => Ok(()),
     }
 }
-pub fn reconcile_type(typ: Type, inferred: &mut Type) -> Result<(), ValidatorError> {
-    match (typ, &inferred) {
-        (Type::Any, _) => Ok(()),
-        (other, Type::Any) => {
-            *inferred = other.clone();
-            Ok(())
-        }
-        (Type::String(StringEnum::LiteralString), Type::String(StringEnum::LiteralString)) => {
-            *inferred = Type::String(StringEnum::LiteralString);
-            Ok(())
-        }
-        (Type::Natural, Type::Integer) => {
-            *inferred = Type::Integer;
-            Ok(())
-        }
 
-        (expected, other) if expected == **other => Ok(()),
-        other => Err(ValidatorError::TypeMismatch {
-            expected: other.0,
-            found: (*other.1).clone(),
-        }),
-    }
-}
 fn resolve_arithmetic_type(
     left: &Type,
     right: &Type,

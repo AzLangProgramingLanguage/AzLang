@@ -1,4 +1,4 @@
-use std::{collections::HashMap, fmt::Display};
+use std::{collections::HashMap, fmt::Display, rc::Rc};
 
 use parser::{
     ast::{Atom, Operation, Parameter},
@@ -60,7 +60,7 @@ pub enum Expr {
     Continue,
     VariableRef {
         name: Atom,
-       },
+    },
     BinaryOp {
         left: Box<Expr>,
         right: Box<Expr>,
@@ -70,7 +70,7 @@ pub enum Expr {
     Call {
         name: Box<Expr>,
         args: Vec<Expr>,
-     },
+    },
 }
 impl Display for Expr {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -88,9 +88,9 @@ impl Display for Expr {
 #[derive(Debug, Clone, PartialEq)]
 pub enum Ast {
     Decl {
-        name: String,
+        name: Atom,
         typ: Type,
-        value: Box<Expr>,
+        value: Expr,
     },
     Return(Box<Expr>),
     Asm(Expr),

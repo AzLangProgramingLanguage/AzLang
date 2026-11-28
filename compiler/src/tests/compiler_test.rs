@@ -21,10 +21,9 @@ fn dependencies_test() -> Result<(), CompilerError> {
 #[test]
 fn compiler_exit_output_file() -> Result<(), CompilerError> {
     let parsed_program = parser(String::from(
-        "const int a = 5
-op ret(): int
-    return 5
-ret()",
+        "
+const str msg = \"Hello World\"
+inline_asm \"mov rax,1\\nmov rdi,1\\nlea rsi,[msg0]\\nmov rdx,msg0_len\\nsyscall \"",
     ))?;
 
     let mut validator = Validator::default();
