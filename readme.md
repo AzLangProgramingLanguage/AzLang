@@ -71,7 +71,7 @@ a = 2
 
 const str b = "Hi"
 
-func add(a: int, b: int): int
+op add(const int a, const int b): int
     return a + b
 
 print(add(1, 2))
