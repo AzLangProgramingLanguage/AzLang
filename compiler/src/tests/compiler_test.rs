@@ -19,12 +19,46 @@ fn dependencies_test() -> Result<(), CompilerError> {
     Ok(())
 }
 #[test]
-fn compiler_exit_output_file() -> Result<(), CompilerError> {
-    let parsed_program = parser(String::from(
+fn compile_print_hello_file() -> Result<(), CompilerError> {
+    compile_file(format!(
         "
 const str msg = \"Hello World\"
-inline_asm \"mov rax,1\\nmov rdi,1\\nlea rsi,[msg0]\\nmov rdx,msg0_len\\nsyscall \"",
+inline_asm \"mov rax,1\\nmov rdi,1\\nlea rsi,[msg0]\\nmov rdx,msg0_len\\nsyscall \""
     ))?;
+    Ok(())
+}
+
+#[test]
+fn compile_cli_app() -> Result<(), CompilerError> {
+    compile_file(format!(
+        "
+const str msg = \"There is no any argument\"
+inline_asm \"mov rsi,[rsp]
+cmp rsi,2
+jl no_arg
+mov rsi,[rsp+16]
+len:
+cmp byte [rsi+rdx],0
+je print
+inc rdx
+jmp len
+print:
+mov rax,1
+mov rdi,1
+syscall
+jmp exit
+no_arg:
+mov rax,1
+mov rdi,1
+lea rsi,[msg0]
+mov rdx,msg0_len
+syscall
+exit:\""
+    ))?;
+    Ok(())
+}
+fn compile_file(code: String) -> Result<(), CompilerError> {
+    let parsed_program = parser(code)?;
 
     let mut validator = Validator::default();
     let validated = validator.validate(parsed_program.ast)?;
