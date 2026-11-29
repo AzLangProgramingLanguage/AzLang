@@ -90,16 +90,7 @@ impl<'a> Lexer<'a> {
                     is_closed = true;
                     break;
                 }
-                '\n' => {
-                    return Err(LexerError::UnClosedString(
-                        SourceSpan {
-                            start: self.start,
-                            end: self.end,
-                            line: self.line,
-                        },
-                        str,
-                    ));
-                }
+
                 other => {
                     str.push(other);
                 }

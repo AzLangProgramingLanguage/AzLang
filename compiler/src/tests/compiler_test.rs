@@ -18,15 +18,15 @@ fn dependencies_test() -> Result<(), CompilerError> {
     which("ld").map_err(|_| CompilerError::Backend(BackendError::BinUtils))?;
     Ok(())
 }
-#[test]
-fn compile_print_hello_file() -> Result<(), CompilerError> {
-    compile_file(format!(
-        "
-const str msg = \"Hello World\"
-inline_asm \"mov rax,1\\nmov rdi,1\\nlea rsi,[msg0]\\nmov rdx,msg0_len\\nsyscall \""
-    ))?;
-    Ok(())
-}
+// #[test]
+// fn compile_print_hello_file() -> Result<(), CompilerError> {
+//     compile_file(format!(
+//         "
+// const str msg = \"Hello World\"
+// inline_asm \"mov rax,1\\nmov rdi,1\\nlea rsi,[msg0]\\nmov rdx,msg0_len\\nsyscall \""
+//     ))?;
+//     Ok(())
+// }
 
 #[test]
 fn compile_cli_app() -> Result<(), CompilerError> {

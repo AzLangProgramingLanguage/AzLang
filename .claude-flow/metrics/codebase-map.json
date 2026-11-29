@@ -1,0 +1,11 @@
+{
+  "timestamp": "2026-11-28T19:48:34.067Z",
+  "projectRoot": "/home/prestgg/projects/AzLang",
+  "structure": {
+    "hasPackageJson": false,
+    "hasTsConfig": false,
+    "hasClaudeConfig": true,
+    "hasClaudeFlow": true
+  },
+  "scannedAt": 1795895314068
+}
