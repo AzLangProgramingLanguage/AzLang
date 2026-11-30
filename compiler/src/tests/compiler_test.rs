@@ -33,25 +33,37 @@ fn compile_cli_app() -> Result<(), CompilerError> {
     compile_file(format!(
         "
 const str msg = \"There is no any argument\"
+const str file_not_found_msg = \"File not found\"
 inline_asm \"mov rsi,[rsp]
+xor rdx,rdx
 cmp rsi,2
 jl no_arg
 mov rsi,[rsp+16]
 len:
 cmp byte [rsi+rdx],0
-je print
+je remove
 inc rdx
 jmp len
-print:
+remove:
+mov rax,87
+lea rdi, [rsi]
+syscall
+test rax,rax
+js file_not_found
+
+file_not_found:
 mov rax,1
 mov rdi,1
+lea rsi,[file_not_found_msg]
+mov rdx,file_not_found_msg_len
 syscall
+
 jmp exit
 no_arg:
 mov rax,1
 mov rdi,1
-lea rsi,[msg0]
-mov rdx,msg0_len
+lea rsi,[msg]
+mov rdx,msg_len
 syscall
 exit:\""
     ))?;

@@ -37,13 +37,20 @@ impl Transpiler {
         println!("{name}");
         panic!("There is no any variable")
     }
-    fn string(&mut self, var_name: Option<String>, val: String) {
+    fn string(&mut self, var_name: Option<String>, mut val: String) {
         let variable_name = match var_name {
             Some(str) => str,
             None => String::from("azlang_data"),
         };
-        let datalen = self.data.len();
-        self.data.push(format!("{variable_name}{datalen} db '{val}',0\n{variable_name}{datalen}_len = $ - {variable_name}{datalen}"));
+       let endcode:u8 ={if val.ends_with("\\n"){
+                       val.pop();
+            val.pop();
+           10 //BUG: Brooooooooooo
+        }
+        else {
+            0
+        }};
+       self.data.push(format!("{variable_name} db '{val}',{endcode} \n{variable_name}_len = $ - {variable_name}\n"));
     }
     fn transpile_ast(&mut self, ast: Ast, output: &mut String) {
         match ast {
