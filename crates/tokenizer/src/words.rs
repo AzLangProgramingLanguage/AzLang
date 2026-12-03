@@ -3,6 +3,7 @@ use crate::tokens::Token;
 pub fn tokenize_word(word: &str) -> Token {
     match word {
         "while" => Token::While,
+        "unsafe" => Token::UnSafe,
         "loop" => Token::Loop,
         "for" => Token::For,
         "var" => Token::MutableDecl,

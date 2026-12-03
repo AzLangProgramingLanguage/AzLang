@@ -98,13 +98,11 @@ impl Validator {
                     params,
                     body,
                 } => {
-                    self.functions.insert(
-                        name,
-                        FunctionInfo {
-                            return_type: return_typ,
-                            parameters: params,
-                        },
-                    );
+                    program.functions.push(ast::Function {
+                        name: name,
+                        body: validate_body(body),
+                        params,
+                    });
                 }
 
                 Statement::Assignment { name, value } => {

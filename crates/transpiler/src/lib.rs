@@ -42,15 +42,18 @@ impl Transpiler {
             Some(str) => str,
             None => String::from("azlang_data"),
         };
-       let endcode:u8 ={if val.ends_with("\\n"){
-                       val.pop();
-            val.pop();
-           10 //BUG: Brooooooooooo
-        }
-        else {
-            0
-        }};
-       self.data.push(format!("{variable_name} db '{val}',{endcode} \n{variable_name}_len = $ - {variable_name}\n"));
+        let endcode: u8 = {
+            if val.ends_with("\\n") {
+                val.pop();
+                val.pop();
+                10 //BUG: Brooooooooooo
+            } else {
+                0
+            }
+        };
+        self.data.push(format!(
+            "{variable_name} db '{val}',{endcode} \n{variable_name}_len = $ - {variable_name}\n"
+        ));
     }
     fn transpile_ast(&mut self, ast: Ast, output: &mut String) {
         match ast {
@@ -65,6 +68,7 @@ impl Transpiler {
             Ast::Expr(expr) => {
                 output.push_str(&self.transpile_expr(expr));
             }
+
             _ => todo!(),
         }
     }
@@ -86,6 +90,8 @@ impl Transpiler {
         }
     }
     fn transpile_labels(&mut self, functions: Vec<Function>) {
+        dbg!(functions);
+        panic!();
         for func in functions {
             self.labels.push_str(&format!("{}:\n", func.name));
             if func.body.is_empty() {
@@ -108,7 +114,9 @@ segment readable executable
 {}
 entry main
 {}main:
-{output}mov rax, 60
+{output}
+exit:
+mov rax, 60
 xor rdi, rdi
 syscall
 {}",

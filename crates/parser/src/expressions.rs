@@ -91,6 +91,10 @@ pub fn parse_single_expr(tokens: &mut Tokens) -> Result<Expr, ParserError> {
             ..
         } => literals_parse(token, tokens),
         SpannedToken {
+            token: Token::UnSafe,
+            span,
+        } => Ok(Expr::UnSafe),
+        SpannedToken {
             token: Token::Number(_num),
             ..
         } => literals_parse(token, tokens),

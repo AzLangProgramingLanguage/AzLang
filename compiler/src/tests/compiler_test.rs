@@ -18,15 +18,15 @@ fn dependencies_test() -> Result<(), CompilerError> {
     which("ld").map_err(|_| CompilerError::Backend(BackendError::BinUtils))?;
     Ok(())
 }
-// #[test]
-// fn compile_print_hello_file() -> Result<(), CompilerError> {
-//     compile_file(format!(
-//         "
-// const str msg = \"Hello World\"
-// inline_asm \"mov rax,1\\nmov rdi,1\\nlea rsi,[msg0]\\nmov rdx,msg0_len\\nsyscall \""
-//     ))?;
-//     Ok(())
-// }
+#[test]
+fn compile_print_hello_file() -> Result<(), CompilerError> {
+    compile_file(format!(
+        "
+const str msg = \"Hello World\"
+inline_asm \"mov rax,1\\nmov rdi,1\\nlea rsi,[msg]\\nmov rdx,msg_len\\nsyscall \""
+    ))?;
+    Ok(())
+}
 
 #[test]
 fn compile_cli_app() -> Result<(), CompilerError> {
@@ -34,7 +34,12 @@ fn compile_cli_app() -> Result<(), CompilerError> {
         "
 const str msg = \"There is no any argument\"
 const str file_not_found_msg = \"File not found\"
-inline_asm \"mov rsi,[rsp]
+op get_arg_len(): int
+    inline_asm \"mov rsi,[rsp]\"
+    return unsafe
+
+inline_asm \"
+call get_arg_len
 xor rdx,rdx
 cmp rsi,2
 jl no_arg
@@ -65,7 +70,7 @@ mov rdi,1
 lea rsi,[msg]
 mov rdx,msg_len
 syscall
-exit:\""
+\""
     ))?;
     Ok(())
 }

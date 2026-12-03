@@ -134,6 +134,7 @@ pub enum Statement {
 pub enum Expr {
     DynamicString(Rc<String>),
     Void,
+    UnSafe,
     Time(std::time::Instant),
     String(Atom),
     Bool(bool),

@@ -2,6 +2,7 @@
 pub enum Token {
     Exit,
     For,
+    UnSafe,
     AnyType,
     MutableDecl,
     ConstantDecl,

@@ -104,16 +104,16 @@ pub fn get_type(value: &Expr, ctx: &Validator) -> Result<Type, ValidatorError> {
     }
 }
 
-// pub fn validate_body<'a>(
-//     body: Vec<Statement>,
-//     ctx: &mut Validator,
-// ) -> Result<Vec<Ast>, ValidatorError> {
-//     let mut result = Vec::new();
-//     for expr in body {
-//         result.push(validate_statement(expr, ctx)?);
-//     }
-//     Ok(result)
-// }
+pub fn validate_body<'a>(
+    body: Vec<Statement>,
+    ctx: &mut Validator,
+) -> Result<Vec<Ast>, ValidatorError> {
+    let mut result = Vec::new();
+    for expr in body {
+        result.push(validate_statement(expr, ctx)?);
+    }
+    Ok(result)
+}
 pub fn type_checking(left: Type, right: Type) -> Result<(), ValidatorError> {
     match (left, right) {
         (Type::Any, _) => Ok(()),

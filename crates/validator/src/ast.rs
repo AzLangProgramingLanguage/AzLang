@@ -12,7 +12,6 @@ pub struct Function {
     pub name: String,
     pub body: Vec<Ast>,
     pub params: Vec<Parameter>,
-    pub return_typ: Type,
 }
 #[derive(Debug, Clone, PartialEq)]
 pub struct ExternalFunctionDef {
