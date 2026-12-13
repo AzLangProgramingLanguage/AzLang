@@ -6,7 +6,11 @@ use parser::{
 };
 
 use crate::{
-    Symbol, Validator, ast::Ast, errors::ValidatorError, expr::validate_expr, helper::get_type,
+    Symbol, Validator,
+    ast::Ast,
+    errors::ValidatorError,
+    expr::validate_expr,
+    helper::{get_type, type_checking},
 };
 
 pub fn validate_decl(
@@ -21,11 +25,11 @@ pub fn validate_decl(
     }
 
     let inferred = get_type(&value, ctx)?;
-    //BUG: No TypeChecking
+    type_checking(&typ, &inferred)?;
     ctx.declare_variable(
         name.clone(),
         Symbol {
-            typ: inferred.clone(),
+            typ: inferred,
             is_used: false,
             is_mutable,
             is_changed: false,

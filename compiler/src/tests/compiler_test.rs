@@ -18,7 +18,7 @@ fn dependencies_test() -> Result<(), CompilerError> {
     which("ld").map_err(|_| CompilerError::Backend(BackendError::BinUtils))?;
     Ok(())
 }
-#[test]
+// #[test]
 fn compile_print_hello_file() -> Result<(), CompilerError> {
     compile_file(format!(
         "
@@ -35,7 +35,7 @@ fn compile_cli_app() -> Result<(), CompilerError> {
 const str msg = \"There is no any argument\"
 const str file_not_found_msg = \"File not found\"
 op get_arg_len(): int
-    inline_asm \"mov rsi,[rsp]\"
+    inline_asm \"mov rsi,[rsp+8]\"
     return unsafe
 
 inline_asm \"

@@ -7,25 +7,18 @@ use parser::{
 
 use crate::Symbol;
 
-#[derive(Debug, Clone, PartialEq)]
-pub struct Function {
-    pub name: String,
-    pub body: Vec<Ast>,
-    pub params: Vec<Parameter>,
-}
+// #[derive(Debug, Clone, PartialEq)]
+// pub struct Function {
+//     pub name: Atom,
+//     pub body: Vec<Ast>,
+//     pub params: Vec<Parameter>,
+// }
 #[derive(Debug, Clone, PartialEq)]
 pub struct ExternalFunctionDef {
     pub name: String,
     pub params: Vec<Parameter>,
     pub return_typ: Type,
     pub library: String,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct Program {
-    pub functions: Vec<Function>,
-    pub expressions: Vec<Ast>,
-    pub variables: HashMap<String, Expr>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -52,6 +45,7 @@ pub enum Expr {
     Float(f64),
     Bool(bool),
     Char(char),
+    UnSafe,
     TemplateString(Vec<TemplateChunk>),
     List(Vec<Expr>),
     Void,
@@ -90,6 +84,11 @@ pub enum Ast {
         name: Atom,
         typ: Type,
         value: Expr,
+    },
+    Function {
+        name: Atom,
+        body: Vec<Ast>,
+        params: Vec<Parameter>,
     },
     Return(Box<Expr>),
     Asm(Expr),

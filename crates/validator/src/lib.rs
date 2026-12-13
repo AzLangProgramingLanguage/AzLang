@@ -7,11 +7,11 @@ mod helper;
 mod tests;
 // pub mod validate;
 use crate::{
-    ast::{Expr, Program},
+    ast::{Ast, Expr},
     decl::{validate_assignment, validate_decl},
     errors::ValidatorError,
     expr::validate_expr,
-    // validate::ValidatorExpr,
+    helper::validate_body,
 };
 use parser::{
     ast::{Atom, Parameter, Statement},
@@ -46,7 +46,7 @@ pub struct Validator {
     pub link_files: Vec<String>,
     pub enums: HashMap<String, Vec<String>>,
 }
-pub type ValidatedProgram<'a> = (&'a mut Validator, Program);
+pub type ValidatedProgram<'a> = (&'a mut Validator);
 impl Validator {
     pub fn lookup_variable_mut_with_err(
         &mut self,
@@ -74,65 +74,22 @@ impl Validator {
         }
     }
 
-    pub fn validate(&mut self, ast: Vec<Statement>) -> Result<Program, ValidatorError> {
-        let mut program = Program {
-            functions: vec![],
-            expressions: vec![],
-            variables: HashMap::new(), //Double Byte
-        };
-        for stmt in ast {
-            match stmt {
-                Statement::Decl {
-                    name,
-                    typ,
-                    is_mutable,
-                    value,
-                } => {
-                    program
-                        .expressions
-                        .push(validate_decl(name, typ, is_mutable, value, self)?);
-                }
-                Statement::FunctionDef {
-                    name,
-                    return_typ,
-                    params,
-                    body,
-                } => {
-                    program.functions.push(ast::Function {
-                        name: name,
-                        body: validate_body(body),
-                        params,
-                    });
-                }
+    pub fn validate(&mut self, ast: Vec<Statement>) -> Result<Vec<Ast>, ValidatorError> {
+        // let validated_ast = validate_body(ast, self)?;
 
-                Statement::Assignment { name, value } => {
-                    validate_assignment(self, name, value)?;
-                }
-                Statement::Expr(expr) => {
-                    validate_expr(expr, self)?;
-                }
-                Statement::Asm(expr) => program
-                    .expressions
-                    .push(ast::Ast::Asm(validate_expr(expr, self)?)),
-                other => {
-                    todo!("{other:?} isn't implemented yet")
-                }
-            }
-        }
+        // if let Some(_) = self.variables.last() {
+        //     // for (name, symbol) in scope {
+        //     if !symbol.is_used && !matches!(symbol.typ, Type::User(_)) {
+        //         return Err(ValidatorError::NotUsedVariable(name.to_string()));
+        //     }
+        //     if symbol.is_mutable && !symbol.is_changed {
+        //         return Err(ValidatorError::NeverChangedMuttableVariable(
+        //             name.to_string(),
+        //         ));
+        //     }
+        // }
+        // }
 
-        if let Some(_) = self.variables.last() {
-            // for (name, symbol) in scope {
-            //     if !symbol.is_used && !matches!(symbol.typ, Type::User(_)) {
-            //         return Err(ValidatorError::NotUsedVariable(name.to_string()));
-            //     }
-            //     if symbol.is_mutable && !symbol.is_changed {
-            //         return Err(ValidatorError::NeverChangedMuttableVariable(
-            //             name.to_string(),
-            //         ));
-            //     }
-            // }
-        }
-
-        Ok(program)
+        validate_body(ast, self)
     }
 }

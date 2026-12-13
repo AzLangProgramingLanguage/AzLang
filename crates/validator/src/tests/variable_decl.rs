@@ -34,7 +34,6 @@ fn test_variable_decl_integer() {
             is_mutable: false,
             is_used: false,
             is_changed: false,
-            val: Rc::new(Box::new(ValidatorExpr::Number(42))),
         },
     );
 
@@ -116,6 +115,5 @@ fn test_bool_decl() -> Result<(), ValidatorError> {
         .lookup_variable(&Atom::from("x"))
         .expect("Variable doens't find");
     assert_eq!(sym.typ, Type::Bool);
-    assert_ne!(sym.val, Rc::new(Box::new(ValidatorExpr::Bool(true))));
     Ok(())
 }

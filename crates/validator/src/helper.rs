@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use parser::{
     ast::{
         Expr::{self, VariableRef},
@@ -6,7 +8,13 @@ use parser::{
     shared_ast::{StringEnum, Type},
 };
 
-use crate::{Validator, ast::Ast, errors::ValidatorError};
+use crate::{
+    Symbol, Validator,
+    ast::Ast,
+    decl::{validate_assignment, validate_decl},
+    errors::ValidatorError,
+    expr::validate_expr,
+};
 pub fn get_type(value: &Expr, ctx: &Validator) -> Result<Type, ValidatorError> {
     match value {
         Expr::Number(_) => Ok(Type::Integer),
@@ -19,6 +27,7 @@ pub fn get_type(value: &Expr, ctx: &Validator) -> Result<Type, ValidatorError> {
                 _ => Err(ValidatorError::UnknownType(format!("unary op {op:?}"))),
             }
         }
+        Expr::UnSafe => Ok(Type::Any),
         Expr::Bool(_) => Ok(Type::Bool),
         Expr::Float(_) => Ok(Type::Float),
         Expr::String(_) => Ok(Type::String(StringEnum::LiteralString)),
@@ -108,13 +117,66 @@ pub fn validate_body<'a>(
     body: Vec<Statement>,
     ctx: &mut Validator,
 ) -> Result<Vec<Ast>, ValidatorError> {
-    let mut result = Vec::new();
-    for expr in body {
-        result.push(validate_statement(expr, ctx)?);
+    let mut validated_body: Vec<Ast> = vec![];
+    for stmt in body {
+        match stmt {
+            Statement::Decl {
+                name,
+                typ,
+                is_mutable,
+                value,
+            } => {
+                validated_body.push(validate_decl(name, typ, is_mutable, value, ctx)?);
+            }
+            Statement::FunctionDef {
+                name,
+                return_typ,
+                params,
+                body: fnbody,
+            } => {
+                let mut scope = HashMap::new();
+
+                for param in &params {
+                    scope.insert(
+                        param.name.clone(),
+                        Symbol {
+                            typ: param.typ.clone(),
+                            is_mutable: param.is_pointer,
+                            is_used: false,
+                            is_changed: false,
+                        },
+                    );
+                }
+
+                ctx.variables.push(scope);
+                validated_body.push(Ast::Function {
+                    name,
+                    body: validate_body(fnbody, ctx)?,
+                    params,
+                });
+            }
+
+            Statement::Assignment { name, value } => {
+                validate_assignment(ctx, name, value)?;
+            }
+            Statement::Expr(expr) => {
+                validate_expr(expr, ctx)?;
+            }
+            Statement::Return(e) => {
+                //BUG: There is no typecheckign
+                validated_body.push(Ast::Return(Box::new(validate_expr(*e, ctx)?)));
+            }
+            Statement::Asm(expr) => {
+                validated_body.push(Ast::Asm(validate_expr(expr, ctx)?));
+            }
+            other => {
+                todo!("{other:?} isn't implemented yet")
+            }
+        }
     }
-    Ok(result)
+    Ok(validated_body)
 }
-pub fn type_checking(left: Type, right: Type) -> Result<(), ValidatorError> {
+pub fn type_checking(left: &Type, right: &Type) -> Result<(), ValidatorError> {
     match (left, right) {
         (Type::Any, _) => Ok(()),
         (_, Type::Any) => Ok(()),
@@ -122,10 +184,9 @@ pub fn type_checking(left: Type, right: Type) -> Result<(), ValidatorError> {
             Ok(())
         }
 
-        (expected, other) if expected != other => Err(ValidatorError::AssignmentTypeMismatch {
-            name: other.to_string(),
-            expected: expected.to_string(),
-            found: other.to_string(),
+        (expected, other) if expected != other => Err(ValidatorError::TypeMismatch {
+            expected: expected.clone(),
+            found: other.clone(),
         }),
         _ => Ok(()),
     }

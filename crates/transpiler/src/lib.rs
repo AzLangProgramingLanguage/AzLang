@@ -1,8 +1,12 @@
-use parser::{self, shared_ast::Type};
+use parser::{
+    self,
+    ast::{Atom, Parameter},
+    shared_ast::Type,
+};
 use std::{collections::HashMap, io::Write};
 use validator::ast::{
     Ast::{self},
-    Expr, Function, Program,
+    Expr,
 };
 #[derive(Default, Debug)]
 pub struct Transpiler {
@@ -62,6 +66,13 @@ impl Transpiler {
                 asm.push('\n');
                 output.push_str(&asm);
             }
+            Ast::Function { name, body, params } => {
+                self.transpile_label(name, body, params);
+            }
+            Ast::Return(e) => {
+                // self.transpile_expr(*e);
+                output.push_str(&format!("ret\n"));
+            }
             Ast::Decl { name, typ, value } => {
                 self.decl(name.to_string(), value);
             }
@@ -80,6 +91,7 @@ impl Transpiler {
                 // self.transpile_expr(name)
                 todo!()
             }
+            Expr::UnSafe => String::new(),
             Expr::Call { name, args } => {
                 format!("call {}\n", *name)
             }
@@ -89,25 +101,20 @@ impl Transpiler {
             }
         }
     }
-    fn transpile_labels(&mut self, functions: Vec<Function>) {
-        dbg!(functions);
-        panic!();
-        for func in functions {
-            self.labels.push_str(&format!("{}:\n", func.name));
-            if func.body.is_empty() {
-                self.labels.push_str(&String::from("ret\n"));
-            }
-            for b in func.body {
-                let mut transpiled = String::new();
-                self.transpile_ast(b, &mut transpiled);
-                self.labels.push_str(&transpiled);
-            }
+    fn transpile_label(&mut self, name: Atom, body: Vec<Ast>, params: Vec<Parameter>) {
+        self.labels.push_str(&format!("{}:\n", name));
+        if body.is_empty() {
+            self.labels.push_str(&String::from("ret\n"));
+        }
+        for b in body {
+            let mut transpiled = String::new();
+            self.transpile_ast(b, &mut transpiled);
+            self.labels.push_str(&transpiled);
         }
     }
 
-    pub fn transpile_start(&mut self, program: Program) -> String {
-        let output = self.transpile_program(program.expressions);
-        self.transpile_labels(program.functions);
+    pub fn transpile_start(&mut self, program: Vec<Ast>) -> String {
+        let output = self.transpile_program(program);
         format!(
             "format ELF64 executable
 segment readable executable
@@ -125,7 +132,7 @@ syscall
             self.includes
         )
     }
-    pub fn transpile_module(&mut self, module: &str, program: Program) -> String {
+    pub fn transpile_module(&mut self, module: &str, program: Vec<Ast>) -> String {
         String::new()
     }
 }

@@ -22,6 +22,7 @@ pub fn validate_expr(
         ParserExpr::Float(f) => Ok(ValidatorExpr::Float(f)),
         ParserExpr::Bool(b) => Ok(ValidatorExpr::Bool(b)),
         ParserExpr::Char(c) => Ok(ValidatorExpr::Char(c)),
+        ParserExpr::UnSafe => Ok(ValidatorExpr::UnSafe),
         ParserExpr::Void => Ok(ValidatorExpr::Void),
         // ParserExpr::TemplateString(chunks) => {
         //     let validated: Result<Vec<crate::ast::TemplateChunk>, ValidatorError> = chunks
