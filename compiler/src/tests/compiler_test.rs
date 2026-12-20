@@ -37,9 +37,8 @@ const str file_not_found_msg = \"File not found\"
 op get_arg_len(): int
     inline_asm \"mov rsi,[rsp+8]\"
     return unsafe
-
+get_arg_len()
 inline_asm \"
-call get_arg_len
 xor rdx,rdx
 cmp rsi,2
 jl no_arg
@@ -78,6 +77,7 @@ fn compile_file(code: String) -> Result<(), CompilerError> {
     let parsed_program = parser(code)?;
 
     let mut validator = Validator::default();
+    validator.functions = parsed_program.functions_contract;
     let validated = validator.validate(parsed_program.ast)?;
     let mut transpiler = Transpiler::default();
     let transpiled_code = transpiler.transpile_start(validated);

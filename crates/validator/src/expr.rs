@@ -50,14 +50,14 @@ pub fn validate_expr(
                 .collect::<Result<Vec<ValidatorExpr>, _>>()?;
             match *name {
                 ParserExpr::VariableRef { name } => {
-                    if let Some(_) = ctx.functions.get(&name) {
-                        Ok(ValidatorExpr::Call {
-                            name: Box::new(ValidatorExpr::VariableRef { name: name }),
-                            args: validated_args,
-                        })
-                    } else {
-                        Err(ValidatorError::LoopIterableTypeNotFound)
-                    }
+                    // if let Some(_) = ctx.functions.get(&name) {
+                    Ok(ValidatorExpr::Call {
+                        name: Box::new(ValidatorExpr::VariableRef { name: name }),
+                        args: validated_args,
+                    })
+                    // } else {
+                    //     Err(ValidatorError::LoopIterableTypeNotFound)
+                    // }
                 }
                 ParserExpr::Call { .. } => Ok(ValidatorExpr::Call {
                     name: Box::new(validate_expr(*name, ctx)?),

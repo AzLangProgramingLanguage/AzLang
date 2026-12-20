@@ -61,9 +61,12 @@ pub struct Else {
 }
 #[derive(Debug, PartialEq, Clone)]
 pub struct FunctionDef {
-    pub params: Vec<Parameter>,
     pub body: Vec<Statement>,
-    pub return_type: Option<Type>,
+}
+#[derive(Debug, Clone, PartialEq)]
+pub struct FunctionContract {
+    pub return_typ: Type,
+    pub params: Vec<Parameter>,
 }
 #[derive(Debug, Clone, PartialEq)]
 pub enum Statement {
@@ -81,8 +84,6 @@ pub enum Statement {
     },
     FunctionDef {
         name: Atom,
-        return_typ: Type,
-        params: Vec<Parameter>,
         body: Vec<Statement>,
     },
     ExternalFunctionDef {

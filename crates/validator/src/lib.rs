@@ -14,7 +14,7 @@ use crate::{
     helper::validate_body,
 };
 use parser::{
-    ast::{Atom, Parameter, Statement},
+    ast::{Atom, FunctionContract, Parameter, Statement},
     shared_ast::Type,
 };
 
@@ -41,7 +41,7 @@ pub struct MethodInfo {
 
 #[derive(Debug, Default, PartialEq)]
 pub struct Validator {
-    pub functions: HashMap<Atom, FunctionInfo>,
+    pub functions: HashMap<Atom, FunctionContract>,
     pub variables: Vec<HashMap<Atom, Symbol>>,
     pub link_files: Vec<String>,
     pub enums: HashMap<String, Vec<String>>,

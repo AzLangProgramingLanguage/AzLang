@@ -53,11 +53,6 @@ pub fn parse_statement(tokens: &mut Tokens) -> Result<Statement, ParserError> {
             ..
         }) => parse_while_loop(tokens),
         Some(SpannedToken {
-            token: Token::FunctionDef,
-            ..
-        }) => parse_function_def(tokens),
-
-        Some(SpannedToken {
             token: Token::For, ..
         }) => parse_for_loop(tokens),
         Some(SpannedToken {

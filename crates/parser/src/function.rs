@@ -139,7 +139,9 @@ pub fn parse_external_function_def(tokens: &mut Tokens) -> Result<Statement, Par
     })
 }
 
-pub fn parse_function_def(tokens: &mut Tokens) -> Result<Statement, ParserError> {
+pub fn parse_function_def(
+    tokens: &mut Tokens,
+) -> Result<(Atom, Vec<Statement>, Type, Vec<Parameter>), ParserError> {
     tokens.next();
     let name = match tokens.next() {
         Some(SpannedToken {
@@ -230,12 +232,7 @@ pub fn parse_function_def(tokens: &mut Tokens) -> Result<Statement, ParserError>
             }
         }
     }
-    Ok(Statement::FunctionDef {
-        name: Atom::from(name),
-        return_typ: return_type,
-        body,
-        params,
-    })
+    Ok((Atom::from(name), body, return_type, params))
 }
 fn param_typ(tokens: &mut Tokens, is_mutable: bool) -> Result<Type, ParserError> {
     let mut param_type = parse_type(tokens)?;

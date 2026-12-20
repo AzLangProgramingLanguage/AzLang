@@ -65,7 +65,7 @@ pub fn get_type(value: &Expr, ctx: &Validator) -> Result<Type, ValidatorError> {
         Expr::Call { name, .. } => match &**name {
             VariableRef { name } => {
                 if let Some(func) = ctx.functions.get(name) {
-                    Ok(func.return_type.clone())
+                    Ok(func.return_typ.clone())
                 } else {
                     Err(ValidatorError::FunctionNotFound(name.to_string()))
                 }
@@ -128,15 +128,11 @@ pub fn validate_body<'a>(
             } => {
                 validated_body.push(validate_decl(name, typ, is_mutable, value, ctx)?);
             }
-            Statement::FunctionDef {
-                name,
-                return_typ,
-                params,
-                body: fnbody,
-            } => {
+            Statement::FunctionDef { name, body: fnbody } => {
                 let mut scope = HashMap::new();
+                let function = ctx.functions.get(&name).unwrap();
 
-                for param in &params {
+                for param in &function.params {
                     scope.insert(
                         param.name.clone(),
                         Symbol {
@@ -152,8 +148,9 @@ pub fn validate_body<'a>(
                 validated_body.push(Ast::Function {
                     name,
                     body: validate_body(fnbody, ctx)?,
-                    params,
+                    params: vec![], //BUG: Params
                 });
+                ctx.variables.pop();
             }
 
             Statement::Assignment { name, value } => {

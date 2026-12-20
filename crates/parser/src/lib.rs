@@ -1,3 +1,4 @@
+pub use string_cache::DefaultAtom as Atom;
 pub mod assign;
 pub mod ast;
 pub mod binary_op;
@@ -20,11 +21,18 @@ pub mod r#while_loop;
 #[cfg(test)]
 mod tests;
 
-use crate::{ast::Statement, errors::ParserError, expressions::parse_expression_block};
+use std::collections::HashMap;
+
+use crate::{
+    ast::{FunctionContract, Parameter, Statement},
+    errors::ParserError,
+    expressions::parse_expression_block,
+};
 #[derive(Default)]
 pub struct ParsedProgram {
     pub modules: Vec<String>,
     pub ast: Vec<Statement>,
+    pub functions_contract: HashMap<Atom, FunctionContract>,
 }
 pub fn parser(sdk: String) -> Result<ParsedProgram, ParserError> {
     let mut lexer = tokenizer::Lexer::new(&sdk);

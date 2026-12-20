@@ -1,8 +1,9 @@
 use crate::{
     ParsedProgram,
-    ast::{Expr, Operation, Statement},
+    ast::{Expr, FunctionContract, Operation, Statement},
     binary_op::{parse_expression, parse_statement},
     errors::ParserError,
+    function::parse_function_def,
     identifier::parse_identifier,
     literal_parse::literals_parse,
     template::parse_template_string_expr,
@@ -70,6 +71,21 @@ pub fn parse_expression_block(tokens: &mut Tokens) -> Result<ParsedProgram, Pars
             } => {
                 break;
             }
+
+            SpannedToken {
+                token: Token::FunctionDef,
+                ..
+            } => {
+                let (name, body, return_typ, params) = parse_function_def(tokens)?;
+                program.ast.push(Statement::FunctionDef {
+                    name: name.clone(),
+                    body,
+                });
+                program
+                    .functions_contract
+                    .insert(name, FunctionContract { return_typ, params });
+            }
+
             _ => {
                 let expr = parse_statement(tokens)?;
                 program.ast.push(expr);
