@@ -157,7 +157,8 @@ pub fn validate_body<'a>(
                 validate_assignment(ctx, name, value)?;
             }
             Statement::Expr(expr) => {
-                validate_expr(expr, ctx)?;
+                validated_body.push(Ast::Expr(validate_expr(expr, ctx)?));
+                
             }
             Statement::Return(e) => {
                 //BUG: There is no typecheckign

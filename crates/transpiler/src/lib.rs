@@ -3,11 +3,14 @@ use parser::{
     ast::{Atom, Parameter},
     shared_ast::Type,
 };
+mod condition;
 use std::{collections::HashMap, io::Write};
 use validator::ast::{
     Ast::{self},
     Expr,
 };
+
+use crate::condition::transpile_condition;
 #[derive(Default, Debug)]
 pub struct Transpiler {
     pub variables: Vec<HashMap<String, Expr>>,
@@ -32,15 +35,7 @@ impl Transpiler {
             _ => todo!(),
         }
     }
-    fn find_variable(&self, name: &String) -> &Expr {
-        for var in self.variables.iter().rev() {
-            if let Some(var) = var.get(name) {
-                return var;
-            }
-        }
-        println!("{name}");
-        panic!("There is no any variable")
-    }
+    
     fn string(&mut self, var_name: Option<String>, mut val: String) {
         let variable_name = match var_name {
             Some(str) => str,
@@ -65,6 +60,9 @@ impl Transpiler {
                 let mut asm = self.transpile_expr(expr);
                 asm.push('\n');
                 output.push_str(&asm);
+            }
+            Ast::Condition { main, elif, other } =>{
+                transpile_condition(main.condition,output);
             }
             Ast::Function { name, body, params } => {
                 self.transpile_label(name, body, params);
